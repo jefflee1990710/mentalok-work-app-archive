@@ -1,0 +1,25 @@
+body { margin:0; font:13px/1.45 var(--mentalok-font-family); background:var(--mentalok-background); color:var(--mentalok-text); }
+main { padding:12px; }
+main > header { gap:6px; }
+main h1 { font-size:15px; }
+main > header:first-child { padding-bottom:10px; border-bottom:1px solid var(--mentalok-border); }
+main > p { color:var(--mentalok-text-muted); margin:10px 0; font-variant-numeric:tabular-nums; }
+main .action { padding:5px 10px; min-height:32px; border-color:var(--mentalok-border); }
+main .primary { color:var(--mentalok-accent-foreground); background:var(--mentalok-accent); }
+.action:not(.primary):enabled:hover { background:var(--mentalok-hover); }
+.action:focus-visible { outline:2px solid var(--mentalok-focus-ring); outline-offset:2px; }
+/* Keep the file manager's wide list scrollable inside the panel. */
+.manager { overflow:auto; margin-top:12px; border:1px solid var(--mentalok-border); border-radius:8px; background:white; }
+aside { margin:12px 0; border:1px solid var(--mentalok-border,#8294ab70); background:var(--mentalok-surface); border-radius:12px; padding:16px; }
+aside ol { max-height:150px; overflow:auto; overflow-wrap:anywhere; }
+header + header { margin-top:10px; }
+header small { max-width:320px; overflow-wrap:anywhere; }
+label.action:focus-within { outline:2px solid var(--mentalok-accent); }
+header { display:flex; flex-wrap:wrap; gap:12px; align-items:center; }
+h1 { margin:0 auto 0 0; font-size:20px; }
+button.action, label.action { border:1px solid #8294ab70; background:transparent; color:inherit; padding:8px 14px; border-radius:8px; cursor:pointer; font:inherit; }
+button:disabled { opacity:.5; cursor:default; }
+section { padding:12vh 12px; margin-top:24px; text-align:center; border:1px dashed #8294ab99; border-radius:14px; }
+p { overflow-wrap:anywhere; }
+pre.preview { text-align:left; white-space:pre-wrap; overflow-wrap:anywhere; max-height:60vh; overflow:auto; padding:16px; }
+.manager { color-scheme:light; color:#202634; }

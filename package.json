@@ -1,0 +1,30 @@
+{
+  "name": "mentalok-workarchive",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "test": "node --experimental-strip-types --test tests/*.test.mjs",
+    "typecheck": "tsc --noEmit",
+    "build": "vite build --base ./ && node scripts/assets.mjs && node node_modules/@mentalok.io/app-sdk/pack.js",
+    "validate": "node node_modules/@mentalok.io/app-sdk/pack.js --validate",
+    "smoke": "node scripts/smoke.mjs"
+  },
+  "dependencies": {
+    "@cubone/react-file-manager": "1.37.0",
+    "@mentalok.io/app-sdk": "0.7.0",
+    "fflate": "0.8.2",
+    "modern-tar": "0.8.7",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "playwright-core": "^1.65.1",
+    "pngjs": "^7.0.0",
+    "typescript": "5.9.3",
+    "vite": "8.4.1"
+  }
+}

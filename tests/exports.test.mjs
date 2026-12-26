@@ -1,0 +1,40 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {gzipSync,strToU8} from 'fflate';
+import {packTar} from 'modern-tar';
+import {openArchive,createZip,choose,query,maxBytes,exportFiles} from '../src/archive.ts';
+const bytes=strToU8('hello');
+test('TGZ validates gzip, tar and actual expansion, not ISIZE alone',async()=>{
+  const raw=await packTar([{header:{name:'demo.txt',size:5},body:bytes}]);
+  const gz=gzipSync(raw);
+  assert.equal((await openArchive(gz))[0].name,'demo.txt');
+  gz[gz.length-8]^=1;
+  await assert.rejects(openArchive(gz));
+  await assert.rejects(openArchive(gzipSync(bytes)));
+  const bomb=gzipSync(new Uint8Array(maxBytes+512));
+  new DataView(bomb.buffer,bomb.byteOffset).setUint32(bomb.length-4,1024,true);
+  await assert.rejects(openArchive(bomb));
+});
+test('ZIP roundtrip, directory selection, bounds, duplicate and unsafe names',async()=>{
+  const rows=['a/file','a/sub/file','ab/file'].map(name=>({name,bytes}));
+  const entries=await openArchive(createZip(rows));
+  assert.equal(choose(entries,[entries[0].id,entries[1].id]).length,2);
+  assert.equal(choose(entries,'all').length,3);
+  assert.throws(()=>choose(entries,['stale']));
+  for(const name of ['../oops','A/file','__proto__','a']) assert.throws(()=>createZip([...rows,{name,bytes}]));
+  assert.throws(()=>createZip([{name:'huge',bytes:new Uint8Array(3*1024**2)}]));
+  const info=query(entries,{operation:'archive_info',input:''});
+  assert.equal(info.files,3);assert.equal(info.bytes,15);assert.equal(info.directories,3);
+});
+test('each destination comes from pickSave, cancellation halts, handles always closed',async()=>{
+  const items=['a','b','c'].map(name=>({name,bytes}));
+  const calls=[];
+  const sdk={pickSave:async name=>{calls.push(name);return name==='a'?{handle:'allowed'}:null},writeStream:async f=>calls.push(f.handle),close:async()=>calls.push('close')};
+  assert.equal(await exportFiles(items,sdk),1);
+  assert.deepEqual(calls,['a','allowed','close','b']);
+  let checks=0; calls.length=0;
+  assert.equal(await exportFiles(items,sdk,async()=>++checks===1),0);
+  assert.deepEqual(calls,['a','close']);
+  sdk.writeStream=async()=>{throw Error('failed')};
+  await assert.rejects(exportFiles(items,sdk));assert.equal(calls.at(-1),'close');
+});
