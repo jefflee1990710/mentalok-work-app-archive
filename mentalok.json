@@ -2,7 +2,7 @@
   "sdkVersion": 2,
   "id": "mentalok.workarchive",
   "name": "WorkArchive",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "runtime": {"type":"web", "entry":"dist/index.html"},
   "permissions": ["files", "workflow", "agent.tools"],
   "icon":"icon.png",
