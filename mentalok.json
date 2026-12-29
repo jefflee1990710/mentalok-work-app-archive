@@ -2,9 +2,9 @@
   "sdkVersion": 2,
   "id": "mentalok.workarchive",
   "name": "WorkArchive",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "runtime": {"type":"web", "entry":"dist/index.html"},
-  "permissions": ["files", "workflow", "agent.tools"],
+  "permissions": ["files", "workflow", "agent.tools", "agent.draft", "agent.message", "agent.request"],
   "icon":"icon.png",
   "fileAssociations": [{"extensions":[".zip",".tar",".tgz",".gz"],"actions":["open"]}],
   "tools": [

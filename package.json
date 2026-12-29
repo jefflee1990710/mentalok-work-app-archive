@@ -1,7 +1,7 @@
 {
   "name": "mentalok-workarchive",
   "private": true,
-  "version": "0.1.1",
+  "version": "0.1.2",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -13,7 +13,7 @@
   },
   "dependencies": {
     "@cubone/react-file-manager": "1.37.0",
-    "@mentalok.io/app-sdk": "0.7.0",
+    "@mentalok.io/app-sdk": "file:vendor/mentalok.io-app-sdk-0.10.0.tgz",
     "fflate": "0.8.2",
     "modern-tar": "0.8.7",
     "react": "^19.3.1",

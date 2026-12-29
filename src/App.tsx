@@ -1,4 +1,5 @@
 'use client';
+import {agent,agentActions} from '@mentalok.io/app-sdk/agent';
 /** @module workarchive/App — live document, opt-in agent and user-approved exports. */
 import {useEffect,useRef,useState} from 'react';
 import {FileManager} from '@cubone/react-file-manager';
@@ -80,7 +81,7 @@ export function App() {
     stage({operation,rows,agent});
     return {status:'awaiting_user_confirmation',files:rows.length,saved:false};
   }
-  async function accept() {
+  async function accept(notify:boolean) {
     if(!review || pending.current!==review || document.hidden) return;
     stage();
     const grant=shared.current;
@@ -90,7 +91,12 @@ export function App() {
       : review.rows.map(row=>({...row,name:row.name.split('/').at(-1)!}));
     const saved=await exportFiles(rows,files,active);
     if(review.draft && saved) setDraft([]);
-    setMessage(`${t.saved}: ${saved}/${rows.length}`);
+    const summary=`${t.saved}: ${saved}/${rows.length}`;
+    setMessage(summary);
+    if(notify&&!review.agent&&saved>0&&saved===rows.length&&!document.hidden){
+      try{await agent.sendMessage({message:`WorkArchive: export complete (${saved}). Acknowledge only.`});}
+      catch{setMessage(`${summary} · Agent: ${t.failed}`);}
+    }
   }
   function ended() {
     if(pending.current?.agent) stage();
@@ -114,6 +120,11 @@ export function App() {
   const disabled=busy || !!review;
   return <main lang={lang}>
     <header><h1>WorkArchive</h1>
+      {!standalone&&archive&&<button className="action" disabled={disabled} onClick={()=>{
+        const rows=archive.entries.filter(e=>!selected.length||selected.includes(e.id));
+        agentActions({context:[{type:'selection',title:archive.name,range:`${archive.format} · ${rows.length}`,text:rows.map(e=>JSON.stringify([e.path,e.isDirectory?'folder':e.size])).join('\n')}],
+          actions:['Summarize the directory structure','Suggest folders by file type','Identify the largest files','Make a file inventory table','Find likely contracts and invoices by filename','Create an Excel inventory']});
+      }}>AI · {selected.length||archive.entries.length}</button>}
       {!standalone && archive && (until ? <button className="action" disabled={busy} onClick={()=>run(clear)}>{t.stop}</button>
           : <button className="action" disabled={disabled} onClick={()=>run(startSharing)}>{t.share}</button>)}
       {standalone ? <label className="action primary">{t.open}<input hidden type="file" disabled={busy} accept=".zip,.tar,.tgz,.tar.gz,.gz" onChange={event=>{
@@ -127,7 +138,7 @@ export function App() {
         <button className="action" disabled={disabled} onClick={()=>setDraft([])}>{t.clear}</button></>}
     </header>}
     <p role="status">{busy?t.busy:message} {until?`${t.until} ${new Date(until).toLocaleTimeString(lang)}`:''}</p>
-    {review && <ExportReview review={review} t={t} accept={()=>run(accept)} cancel={()=>stage()}/>}
+    {review && <ExportReview review={review} t={t} accept={notify=>run(()=>accept(notify))} cancel={()=>stage()}/>}
     {!archive ? <section><h2>{t.empty} · ZIP / TAR / TGZ / TAR.GZ</h2><p>{t.limit}</p><p>UTF-8 ≤ 64 KiB</p></section> : <>
       <p><bdi>{archive.name}</bdi> · {archive.format} · {archive.archiveBytes} B · {t.files}: {archive.entries.filter(e=>!e.isDirectory).length}</p>
       {!standalone && <header>
